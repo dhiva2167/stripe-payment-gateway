@@ -1,3 +1,12 @@
 spring.application.name=Payment
 
 stripe.secret.key=your_stripe_secret_key_here
+stripe.webhook.secret=your_stripe_webhook_secret_here
+
+spring.mongodb.uri=mongodb://localhost:27017/stripe_gateway
+spring.data.mongodb.auto-index-creation=true
+
+app.cors.allowed-origins=http://localhost:5173,https://stripe-payment-gateway-1.onrender.com
+app.admin.auth-enabled=false
+app.admin.api-key=change_me_for_production
+app.rate-limit.requests-per-minute=60
