@@ -37,11 +37,14 @@ jobs:
         working-directory: Payment/Payment
         run: |
           chmod +x mvnw
-          set -o pipefail
-          if ! ./mvnw -B test 2>&1 | tee maven_ci.log; then
-            ERR_SUMMARY=$(grep -E '\[ERROR\]|Caused by:|AssertionFailedError|Exception:' maven_ci.log | head -n 12 | tr '\n' ' ')
+          set +e
+          ./mvnw -B test > maven_ci.log 2>&1
+          STATUS=$?
+          cat maven_ci.log
+          if [ $STATUS -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 30 maven_ci.log | tr '\n' ' ')
             echo "::error::$ERR_SUMMARY"
-            exit 1
+            exit $STATUS
           fi
 
   frontend-checks:

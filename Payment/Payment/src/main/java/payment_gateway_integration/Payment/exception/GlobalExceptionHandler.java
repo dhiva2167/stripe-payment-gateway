@@ -4,6 +4,7 @@ import com.stripe.exception.StripeException;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -71,6 +72,13 @@ public class GlobalExceptionHandler {
         String message = ex.getUserMessage() != null ? ex.getUserMessage() : ex.getMessage();
         log.warn("Stripe API error [status={}]: {}", status.value(), ex.getMessage());
         return ResponseEntity.status(status).body(new ErrorResponse("STRIPE_ERROR", message));
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ErrorResponse> handleDatabaseError(DataAccessException ex) {
+        log.error("MongoDB error", ex);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorResponse("DATABASE_UNAVAILABLE", "Database connection error — check MongoDB URI and network access"));
     }
 
     @ExceptionHandler(Exception.class)
