@@ -22,11 +22,27 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
+      - name: Wait for MongoDB
+        run: |
+          for i in $(seq 1 30); do
+            if nc -z localhost 27017; then
+              echo "MongoDB ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::MongoDB did not open localhost:27017 in time"
+          exit 1
       - name: Run Maven tests
         working-directory: Payment/Payment
         run: |
           chmod +x mvnw
-          ./mvnw -B test
+          set -o pipefail
+          if ! ./mvnw -B test 2>&1 | tee maven_ci.log; then
+            ERR_SUMMARY=$(grep -E '\[ERROR\]|Caused by:|AssertionFailedError|Exception:' maven_ci.log | head -n 12 | tr '\n' ' ')
+            echo "::error::$ERR_SUMMARY"
+            exit 1
+          fi
 
   frontend-checks:
     name: React Lint & Vite Build
